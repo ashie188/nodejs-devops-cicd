@@ -20,12 +20,12 @@ pipeline {
         stage('Get EC2 IP') {
             steps {
                 script {
-                    EC2_IP = sh(
+                    env.EC2_IP = sh(
                         script: 'cd terraform && terraform output -raw public_ip',
                         returnStdout: true
                     ).trim()
 
-                    echo "EC2 IP: ${EC2_IP}"
+                    echo "EC2 IP: ${env.EC2_IP}"
                 }
             }
         }
@@ -34,7 +34,7 @@ pipeline {
             steps {
                 writeFile(
                     file: 'ansible/inventory.ini',
-                    text: "[webservers]\ndocker-server ansible_host=${EC2_IP}\n"
+                    text: "[webservers]\ndocker-server ansible_host=${env.EC2_IP}\n"
                 )
             }
         }
@@ -46,12 +46,6 @@ pipeline {
                     sh 'ansible-playbook -i inventory.ini playbook.yaml'
                 }
               }
-            }
-        }
-
-        stage ('fetch code') {
-            steps {
-                git branch: 'main', url: 'https://github.com/ashie188/nodejs-devops-cicd'   
             }
         }
 
