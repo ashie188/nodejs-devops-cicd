@@ -49,6 +49,21 @@ pipeline {
             }
         }
 
+        stage ('fetch code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/ashie188/nodejs-devops-cicd'   
+            }
+        }
+
+        stage('Build the Code') {
+    steps {
+        dir('app') {
+            sh 'npm ci'
+            sh 'node --check server.js'
+        }
+    }
+}
+
         stage('Copy Application Files') {
     steps {
         sshagent(credentials: ['ec2-ssh-key']) {
